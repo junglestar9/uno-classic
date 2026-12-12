@@ -44,7 +44,7 @@ const gd = UNO.createGame(["A", "B"]);
 gd.players[0].hand = [
   { id: "old", color: "red", type: UNO.TYPES.NUMBER, value: 3 }
 ];
-gd.drawPile = [{ id: "drawn", color: "yellow", type: UNO.TYPES.NUMBER, value: 8 }];
+gd.drawPile = [{ id: "drawn", color: "red", type: UNO.TYPES.NUMBER, value: 8 }];
 gd.discardPile = [{ id: "top", color: "red", type: UNO.TYPES.NUMBER, value: 3 }];
 gd.currentColor = "red";
 gd.currentPlayer = 0;
