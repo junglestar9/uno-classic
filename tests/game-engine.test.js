@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const UNO = require("./game-engine.js");
+const UNO = require("../game-engine.js");
 
 assert.equal(UNO.makeDeck().length, 108, "classic deck must contain 108 cards");
 const game = UNO.createGame(["A", "B", "C", "D"]);
