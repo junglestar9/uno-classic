@@ -58,4 +58,65 @@ assert.throws(() => UNO.playCard(gd, 0, "old"), /只能打出刚抽到/);
 UNO.playCard(gd, 0, "drawn");
 assert.equal(gd.currentPlayer, 1);
 
+// Three-player Skip skips exactly the next player.
+const gs = UNO.createGame(["A", "B", "C"]);
+gs.players[0].hand = [{ id: "skip", color: "yellow", type: UNO.TYPES.SKIP }, { id: "skipKeep", color: "blue", type: UNO.TYPES.NUMBER, value: 2 }];
+gs.currentPlayer = 0;
+gs.currentColor = "yellow";
+gs.discardPile = [{ id: "skipTop", color: "yellow", type: UNO.TYPES.NUMBER, value: 1 }];
+UNO.playCard(gs, 0, "skip");
+assert.equal(gs.currentPlayer, 2);
+
+// Three-player Reverse changes direction and sends play to the previous seat.
+const gr = UNO.createGame(["A", "B", "C"]);
+gr.players[0].hand = [{ id: "reverse3", color: "green", type: UNO.TYPES.REVERSE }, { id: "reverseKeep", color: "blue", type: UNO.TYPES.NUMBER, value: 2 }];
+gr.currentPlayer = 0;
+gr.currentColor = "green";
+gr.discardPile = [{ id: "reverseTop", color: "green", type: UNO.TYPES.NUMBER, value: 1 }];
+UNO.playCard(gr, 0, "reverse3");
+assert.equal(gr.direction, -1);
+assert.equal(gr.currentPlayer, 2);
+
+// Wild card applies the selected color.
+const gw = UNO.createGame(["A", "B"]);
+gw.players[0].hand = [{ id: "wild", color: null, type: UNO.TYPES.WILD }, { id: "wildKeep", color: "green", type: UNO.TYPES.NUMBER, value: 2 }];
+gw.currentPlayer = 0;
+UNO.playCard(gw, 0, "wild", "blue");
+assert.equal(gw.currentColor, "blue");
+assert.equal(gw.currentPlayer, 1);
+
+// Playing the final card ends the game and records the winner.
+const win = UNO.createGame(["A", "B"]);
+win.players[0].hand = [{ id: "winning", color: "red", type: UNO.TYPES.NUMBER, value: 7 }];
+win.currentPlayer = 0;
+win.currentColor = "red";
+win.discardPile = [{ id: "winTop", color: "red", type: UNO.TYPES.NUMBER, value: 1 }];
+UNO.playCard(win, 0, "winning");
+assert.equal(win.status, "finished");
+assert.equal(win.winner, win.players[0].id);
+
+// Players cannot act out of turn or play an illegal card.
+const illegal = UNO.createGame(["A", "B"]);
+assert.throws(() => UNO.drawCard(illegal, 1), /不是该玩家的回合/);
+illegal.players[0].hand = [{ id: "illegal", color: "yellow", type: UNO.TYPES.NUMBER, value: 8 }];
+illegal.currentColor = "red";
+illegal.discardPile = [{ id: "illegalTop", color: "red", type: UNO.TYPES.NUMBER, value: 1 }];
+assert.throws(() => UNO.playCard(illegal, 0, "illegal"), /不能打出/);
+
+// When the draw pile is empty, recycle the discard pile while keeping its top card.
+const recycle = UNO.createGame(["A", "B"]);
+recycle.players[0].hand = [];
+recycle.drawPile = [];
+recycle.discardPile = [
+  { id: "oldA", color: "red", type: UNO.TYPES.NUMBER, value: 1 },
+  { id: "oldB", color: "blue", type: UNO.TYPES.NUMBER, value: 2 },
+  { id: "recycleTop", color: "green", type: UNO.TYPES.NUMBER, value: 3 }
+];
+recycle.currentColor = "green";
+recycle.currentPlayer = 0;
+const recycledDraw = UNO.drawCard(recycle, 0, { random: () => 0 });
+assert.equal(recycledDraw.drawnCard.id, "oldA");
+assert.equal(recycle.discardPile.length, 1);
+assert.equal(recycle.discardPile[0].id, "recycleTop");
+
 console.log("UNO Classic engine tests passed.");
