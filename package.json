@@ -4,6 +4,6 @@
   "private": true,
   "description": "UNO Classic browser game",
   "scripts": {
-    "test": "node tests/game-engine.test.js"
+    "test": "node --check game-engine.js && node --check demo.js && node --check supabase-config.js && node --check online.js && node tests/game-engine.test.js"
   }
 }
