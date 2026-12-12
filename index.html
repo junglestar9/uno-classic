@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f4ed">
+<title>UNO Classic · 欢乐开局</title>
+<style>
+:root{--red:#ed4545;--yellow:#f5c843;--blue:#3479d8;--green:#35a86a;--ink:#202631;--muted:#697382;--paper:#f7f4ed;--white:#fff;--line:#e8e3d9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,"Noto Sans SC",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 8%,#fff 0,transparent 28%),radial-gradient(circle at 92% 18%,#fff4d6 0,transparent 24%),var(--paper)}
+.wrap{max-width:1080px;margin:auto;padding:34px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.02em}.mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:conic-gradient(var(--red) 0 25%,var(--yellow) 0 50%,var(--green) 0 75%,var(--blue) 0);box-shadow:0 7px 18px #20263120}.mark span{background:#fff;color:#202631;font-size:14px;font-weight:1000;padding:5px 7px;border-radius:50%;transform:rotate(-12deg)}.tag{font-size:12px;font-weight:800;color:#6e7784;background:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+.hero{text-align:center;padding:62px 0 34px}.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8a929d;font-weight:900}.hero h1{font-size:clamp(38px,7vw,66px);line-height:1;margin:16px 0 14px;font-weight:1000;letter-spacing:-.055em}.hero h1 span{color:var(--red);text-shadow:2px 3px 0 #f5c843}.hero p{color:var(--muted);font-size:16px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}.role{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;text-align:left;box-shadow:0 12px 35px #2632440a;position:relative;overflow:hidden}.role:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--accent)}.role .symbol{width:48px;height:48px;border-radius:15px;background:var(--tint);display:grid;place-items:center;font-size:24px;margin-bottom:18px}.role h2{font-size:20px;margin:0 0 8px}.role p{color:var(--muted);font-size:14px;line-height:1.65;min-height:46px;margin:0 0 20px}.role button,.primary{border:0;border-radius:12px;padding:12px 16px;font-weight:850;font-size:14px;cursor:pointer;background:var(--ink);color:#fff}.role button:hover,.primary:hover{transform:translateY(-1px);filter:brightness(1.1)}.host{--accent:var(--red);--tint:#fff0ef}.player{--accent:var(--blue);--tint:#edf4ff}.screen{--accent:var(--green);--tint:#eaf8f0}
+.panel{display:none;background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;max-width:620px;margin:26px auto 0;box-shadow:0 14px 40px #2632440c}.panel.active{display:block}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.panel h2{margin:0;font-size:21px}.back{border:0;background:#f1f2f4;border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:700}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:13px;font-weight:800;color:#525d6b}.field input,.field select{width:100%;border:1px solid #dfe3e8;border-radius:11px;padding:13px 14px;font:inherit;background:#fff}.primary{width:100%;background:var(--red);padding:14px;margin-top:8px}.hint{font-size:12px;color:#8a929d;line-height:1.6;margin-top:12px}.notice{margin-top:18px;background:#fff8e4;border:1px solid #f2e4b8;padding:12px 14px;border-radius:12px;color:#765b16;font-size:13px;line-height:1.6}
+.rules{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:32px 0 0}.pill{font-size:12px;font-weight:800;color:#687382;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 12px}.footer{text-align:center;color:#9aa1aa;font-size:12px;margin-top:45px}
+@media(max-width:720px){.cards{grid-template-columns:1fr}.role p{min-height:0}.hero{padding:48px 0 22px}.wrap{padding:22px 16px 42px}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="mark"><span>UNO</span></div><div>UNO CLASSIC</div></div><div class="tag">经典规则 · 欢乐开局</div></header>
+<section class="hero"><div class="eyebrow">PLAY TOGETHER, ANYWHERE</div><h1>准备好喊 <span>UNO</span> 了吗？</h1><p>创建房间，邀请朋友，开启你的四色对决。</p></section>
+<section class="cards" id="roles">
+<article class="role host"><div class="symbol">🎮</div><h2>主持端</h2><p>创建房间、设置本局人数，并管理玩家与游戏流程。</p><button onclick="showPanel('host')">创建房间</button></article>
+<article class="role player"><div class="symbol">🃏</div><h2>玩家端</h2><p>输入房间号码与玩家昵称，加入朋友的牌局。</p><button onclick="showPanel('player')">加入房间</button></article>
+<article class="role screen"><div class="symbol">📺</div><h2>投屏端</h2><p>在大屏幕展示牌局进度、出牌区与每位玩家的手牌数量。</p><button onclick="showPanel('screen')">打开投屏</button></article>
+</section>
+<section class="panel" id="host"><div class="panel-head"><h2>创建新房间</h2><button class="back" onclick="showRoles()">返回</button></div><div class="field"><label for="hostName">主持人昵称</label><input id="hostName" maxlength="16" placeholder="输入主持人昵称"></div><div class="field"><label for="maxPlayers">本局人数（2～20人）</label><select id="maxPlayers"><option value="2">2 人</option><option value="3">3 人</option><option value="4" selected>4 人</option><option value="5">5 人</option><option value="6">6 人</option><option value="7">7 人</option><option value="8">8 人</option><option value="9">9 人</option><option value="10">10 人</option><option value="11">11 人</option><option value="12">12 人</option><option value="13">13 人</option><option value="14">14 人</option><option value="15">15 人</option><option value="16">16 人</option><option value="17">17 人</option><option value="18">18 人</option><option value="19">19 人</option><option value="20">20 人</option></select></div><button class="primary" onclick="serviceNotice()">创建房间</button><div class="hint">房主创建后将获得 6 位房间号码。人数未达到设定值时，不能开始游戏。</div><div class="notice" id="hostNotice">房间联机服务尚未接入。当前页面是项目基础界面，创建房间功能将在接入实时数据库后启用。</div></section>
+<section class="panel" id="player"><div class="panel-head"><h2>加入房间</h2><button class="back" onclick="showRoles()">返回</button></div><div class="field"><label for="roomCode">6 位房间号码</label><input id="roomCode" inputmode="numeric" maxlength="6" placeholder="例如：123456"></div><div class="field"><label for="playerName">玩家昵称</label><input id="playerName" maxlength="16" placeholder="输入你的昵称"></div><button class="primary" onclick="serviceNotice()">加入房间</button><div class="notice">玩家加入与名单同步将在接入实时数据库后启用。</div></section>
+<section class="panel" id="screen"><div class="panel-head"><h2>投屏显示</h2><button class="back" onclick="showRoles()">返回</button></div><div class="field"><label for="screenCode">6 位房间号码</label><input id="screenCode" inputmode="numeric" maxlength="6" placeholder="输入要展示的房间号码"></div><button class="primary" onclick="serviceNotice()">进入投屏</button><div class="notice">投屏实时画面将在接入房间服务后启用。</div></section>
+<div class="rules"><span class="pill">2～20 位玩家</span><span class="pill">每人 7 张起手牌</span><span class="pill">经典 108 张牌组</span><span class="pill">不含 +4 质疑机制</span></div>
+<footer class="footer">UNO Classic · 独立项目 · 经典规则</footer>
+</main>
+<script>
+function showPanel(id){document.getElementById('roles').style.display='none';document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function showRoles(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('roles').style.display='grid';}
+function serviceNotice(){alert('联机服务尚未接入。此阶段先完成界面骨架，下一阶段接入房间与实时同步。');}
+</script>
+</body>
+</html>
