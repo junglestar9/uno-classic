@@ -38,4 +38,20 @@ UNO.playCard(g2p, 0, "rev");
 assert.equal(g2p.currentPlayer, 0);
 assert.equal(g2p.direction, -1);
 
-console.log("UNO Classic engine tests passed.");
+
+// After drawing, only the newly drawn card may be played; otherwise the player passes.
+const gd = UNO.createGame(["A", "B"]);
+gd.players[0].hand = [
+  { id: "old", color: "red", type: UNO.TYPES.NUMBER, value: 3 },
+  { id: "drawn", color: "yellow", type: UNO.TYPES.NUMBER, value: 8 }
+];
+gd.drawPile = [{ id: "drawn", color: "yellow", type: UNO.TYPES.NUMBER, value: 8 }];
+gd.discardPile = [{ id: "top", color: "red", type: UNO.TYPES.NUMBER, value: 3 }];
+gd.currentColor = "red";
+gd.currentPlayer = 0;
+const drawResult = UNO.drawCard(gd, 0);
+assert.equal(drawResult.drawnCard.id, "drawn");
+assert.throws(() => UNO.playCard(gd, 0, "old"), /只能打出刚抽到/);
+UNO.playCard(gd, 0, "drawn");
+assert.equal(gd.currentPlayer, 1);
+\nconsole.log("UNO Classic engine tests passed.");
