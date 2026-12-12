@@ -98,6 +98,7 @@
       direction: 1,
       currentColor: first.color,
       pendingDraw: 0,
+      drawnCardId: null,
       winner: null,
       lastAction: "game_started"
     };
@@ -120,12 +121,14 @@
     const cardIndex = player.hand.findIndex(c => c.id === cardId);
     if (cardIndex < 0) throw new Error("手牌中找不到這張牌");
     const card = player.hand[cardIndex];
+    if (game.drawnCardId && cardId !== game.drawnCardId) throw new Error("抽牌后只能打出刚抽到的那张牌");
     if (!isPlayable(game, card)) throw new Error("這張牌目前不能打出");
     if ((card.type === TYPES.WILD || card.type === TYPES.WILD_DRAW_FOUR) && !COLORS.includes(chosenColor)) {
       throw new Error("万能牌必须选择红、黄、绿或蓝色");
     }
 
     player.hand.splice(cardIndex, 1);
+    game.drawnCardId = null;
     player.saidUno = false;
     game.discardPile.push(card);
     game.currentColor = card.color || chosenColor;
@@ -167,6 +170,7 @@
     const cards = takeCards(game, 1, options && options.random);
     if (!cards.length) throw new Error("牌堆和弃牌堆都没有可抽取的牌");
     player.hand.push(cards[0]);
+    game.drawnCardId = cards[0].id;
     player.saidUno = false;
     game.lastAction = "card_drawn";
     return { game, drawnCard: cards[0], canPlayDrawnCard: isPlayable(game, cards[0]) };
@@ -174,6 +178,7 @@
 
   function passAfterDraw(game, playerIndex) {
     requirePlayer(game, playerIndex);
+    game.drawnCardId = null;
     game.currentPlayer = nextIndex(game, playerIndex, 1);
     game.lastAction = "turn_passed_after_draw";
     return game;
