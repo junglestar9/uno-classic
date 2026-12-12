@@ -53,4 +53,5 @@ assert.equal(drawResult.drawnCard.id, "drawn");
 assert.throws(() => UNO.playCard(gd, 0, "old"), /只能打出刚抽到/);
 UNO.playCard(gd, 0, "drawn");
 assert.equal(gd.currentPlayer, 1);
-\nconsole.log("UNO Classic engine tests passed.");
+
+console.log("UNO Classic engine tests passed.");
