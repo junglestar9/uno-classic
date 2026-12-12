@@ -42,8 +42,7 @@ assert.equal(g2p.direction, -1);
 // After drawing, only the newly drawn card may be played; otherwise the player passes.
 const gd = UNO.createGame(["A", "B"]);
 gd.players[0].hand = [
-  { id: "old", color: "red", type: UNO.TYPES.NUMBER, value: 3 },
-  { id: "drawn", color: "yellow", type: UNO.TYPES.NUMBER, value: 8 }
+  { id: "old", color: "red", type: UNO.TYPES.NUMBER, value: 3 }
 ];
 gd.drawPile = [{ id: "drawn", color: "yellow", type: UNO.TYPES.NUMBER, value: 8 }];
 gd.discardPile = [{ id: "top", color: "red", type: UNO.TYPES.NUMBER, value: 3 }];
