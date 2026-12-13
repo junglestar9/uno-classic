@@ -46,8 +46,8 @@
     <section class="panel"><h2>房间状态</h2><div id="hostRoom"><p class="muted">尚未创建房间。</p></div></section></div>`);
     $("create").onclick=async()=>{try{const n=$("hostName").value.trim();if(!n)throw Error("请先输入主持人昵称");$("create").disabled=true;const d=await call({action:"create",hostName:n,capacity:+$("capacity").value});sessionStorage.setItem("unoHostCode",d.roomCode);sessionStorage.setItem("unoHostToken",d.hostToken);say("hostMsg","房间创建成功！");watch(d.roomCode,refresh);await ping();await refresh();startPolling(refresh);}catch(e){say("hostMsg",e.message,true);}finally{$("create").disabled=false;}};
     if(oldCode&&oldToken){watch(oldCode,refresh);await refresh();startPolling(refresh);}
-    async function refresh(){const code=sessionStorage.getItem("unoHostCode"),token=sessionStorage.getItem("unoHostToken");if(!code||!token)return;try{const d=await call({action:"host_state",roomCode:code,hostToken:token});const p=d.public;const players=p.players||[];$("hostRoom").innerHTML='<div class="code">'+esc(code)+'</div><button id="copy">复制房间号码</button><div class="row" style="margin:16px 0"><div class="stat"><strong>'+players.length+' / '+p.capacity+'</strong><span class="muted">已加入玩家</span></div><div class="stat"><strong>'+esc(p.status)+'</strong><span class="muted">房间状态</span></div></div><h2>玩家名单</h2>'+(players.length?players.map((x,i)=>'<div class="seat"><span>'+(i+1)+'. '+esc(x.name)+'</span><b>'+(p.status==="playing"?x.cardCount+" 张":"已加入")+'</b></div>').join(""):'<p class="muted">等待玩家加入……</p>')+'<div class="row" style="margin-top:16px"><button class="red" id="start" '+(p.status!=="waiting"||players.length<2?"disabled":"")+'>开始游戏</button><button id="close" '+(p.status==="closed"?"disabled":"")+'>结束房间</button></div><p class="muted">至少 2 人才能开始，最多 '+p.capacity+' 人。</p>';
-      $("copy").onclick=()=>navigator.clipboard?.writeText(code);$("start").onclick=async()=>{try{await call({action:"start",roomCode:code,hostToken:token});await ping();await refresh();}catch(e){alert(e.message);}};$("close").onclick=async()=>{if(!confirm("确定结束这个房间？"))return;try{await call({action:"close",roomCode:code,hostToken:token});await ping();await refresh();}catch(e){alert(e.message);}};
+    async function refresh(){const code=sessionStorage.getItem("unoHostCode"),token=sessionStorage.getItem("unoHostToken");if(!code||!token)return;try{const d=await call({action:"host_state",roomCode:code,hostToken:token});const p=d.public;const players=p.players||[];$("hostRoom").innerHTML='<div class="code">'+esc(code)+'</div><button id="copy">复制房间号码</button><div class="row" style="margin:16px 0"><div class="stat"><strong>'+players.length+' / '+p.capacity+'</strong><span class="muted">已加入玩家</span></div><div class="stat"><strong>'+esc(p.status)+'</strong><span class="muted">房间状态</span></div></div><h2>玩家名单</h2>'+(players.length?players.map((x,i)=>'<div class="seat"><span>'+(i+1)+'. '+esc(x.name)+'</span><b>'+(p.status==="playing"?x.cardCount+" 张":"已加入")+'</b></div>').join(""):'<p class="muted">等待玩家加入……</p>')+'<div class="row" style="margin-top:16px"><button class="red" id="start" '+(p.status!=="waiting"||players.length<2?"disabled":"")+'>开始游戏</button><button id="close" '+(p.status==="closed"?"disabled":"")+'>结束房间</button><button id="openScreen">开启投屏</button></div><p class="muted">至少 2 人才能开始，最多 '+p.capacity+' 人。</p>';
+      $("copy").onclick=()=>navigator.clipboard?.writeText(code);$("openScreen").onclick=()=>{const w=window.open("screen.html?room="+encodeURIComponent(code),"_blank");if(!w)alert("浏览器阻止了弹出窗口，请允许此网站开启新窗口后重试。");};$("start").onclick=async()=>{try{await call({action:"start",roomCode:code,hostToken:token});await ping();await refresh();}catch(e){alert(e.message);}};$("close").onclick=async()=>{if(!confirm("确定结束这个房间？"))return;try{await call({action:"close",roomCode:code,hostToken:token});await ping();await refresh();}catch(e){alert(e.message);}};
     }catch(e){say("hostMsg",e.message,true);}}
   }
 
@@ -66,11 +66,22 @@
   }
 
   async function screenPage(){
-    shell("牌局大屏","公开展示玩家、中央弃牌与当前回合，不会显示任何人的手牌。",`
-    <section class="screen"><div class="row"><div style="flex:1"><label style="color:#d2dbe3">6 位房间号码</label><input id="screenCode" maxlength="6" inputmode="numeric" placeholder="输入房间号码"></div><button class="red" id="connect">连接投屏</button></div><div id="screenState" style="margin-top:22px"><h2>等待连接</h2></div></section>`);
-    const old=sessionStorage.getItem("unoScreenCode");if(old){$("screenCode").value=old;connect(old);}
-    $("connect").onclick=()=>connect($("screenCode").value.trim());
-    async function connect(code){try{if(!/^\d{6}$/.test(code))throw Error("请输入 6 位房间号码");sessionStorage.setItem("unoScreenCode",code);watch(code,refresh);await refresh();startPolling(refresh);}catch(e){$("screenState").textContent=e.message;}}
-    async function refresh(){const code=sessionStorage.getItem("unoScreenCode");if(!code)return;try{const d=await call({action:"screen_state",roomCode:code});const s=d.public;$("screenState").innerHTML='<div class="row" style="margin:18px 0"><div class="stat"><strong>'+esc(s.status)+'</strong><span class="muted">游戏状态</span></div><div class="stat"><strong>'+esc(s.direction===1?"顺时针":"逆时针")+'</strong><span class="muted">出牌方向</span></div><div class="stat"><strong>'+esc(colorNames[s.currentColor]||"未确定")+'</strong><span class="muted">当前颜色</span></div><div class="stat"><strong>'+((s.players[s.currentPlayerIndex]||{}).name?esc(s.players[s.currentPlayerIndex].name):"--")+'</strong><span class="muted">当前玩家</span></div></div><div class="panel" style="text-align:center;color:#202631;margin:20px 0"><h2>中央弃牌</h2>'+(s.topCard?card(s.topCard,true):'<p>等待开局</p>')+'<p class="muted">牌堆剩余：'+s.drawPileCount+' 张</p></div><h2>玩家状态</h2>'+s.players.map((p,i)=>'<div class="seat"><span>'+esc(p.name)+(i===s.currentPlayerIndex&&s.status==="playing"?" · 当前回合":"")+'</span><b>'+p.cardCount+' 张</b></div>').join("")+(s.status==="finished"?'<h2>🏆 游戏结束</h2>':'');}catch(e){$("screenState").textContent=e.message;}}
+    shell("牌局大屏","由主持端开启的专属投屏页面。",`
+    <section class="screen"><div id="screenState" style="margin-top:22px"><h2>正在验证主持端授权……</h2></div></section>`);
+    const code=new URLSearchParams(location.search).get("room")||sessionStorage.getItem("unoHostCode");
+    const token=sessionStorage.getItem("unoHostToken");
+    if(!code||!token){$("screenState").textContent="请由主持端点击「开启投屏」进入此页面。";return;}
+    try{
+      await call({action:"host_state",roomCode:code,hostToken:token});
+      sessionStorage.setItem("unoScreenCode",code);
+      watch(code,refresh);await refresh();startPolling(refresh);
+    }catch(e){$("screenState").textContent="投屏授权失败，请回到主持端重新开启投屏。";}
+    async function refresh(){
+      const roomCode=sessionStorage.getItem("unoScreenCode");if(!roomCode)return;
+      try{
+        const d=await call({action:"screen_state",roomCode});const s=d.public;
+        $("screenState").innerHTML='<div class="row" style="margin:18px 0"><div class="stat"><strong>'+esc(s.status)+'</strong><span class="muted">游戏状态</span></div><div class="stat"><strong>'+esc(s.direction===1?"顺时针":"逆时针")+'</strong><span class="muted">出牌方向</span></div><div class="stat"><strong>'+esc(colorNames[s.currentColor]||"未确定")+'</strong><span class="muted">当前颜色</span></div><div class="stat"><strong>'+((s.players[s.currentPlayerIndex]||{}).name?esc(s.players[s.currentPlayerIndex].name):"--")+'</strong><span class="muted">当前玩家</span></div></div><div class="panel" style="text-align:center;color:#202631;margin:20px 0"><h2>中央弃牌</h2>'+(s.topCard?card(s.topCard,true):'<p>等待开局</p>')+'<p class="muted">牌堆剩余：'+s.drawPileCount+' 张</p></div><h2>玩家状态</h2>'+s.players.map((p,i)=>'<div class="seat"><span>'+esc(p.name)+(i===s.currentPlayerIndex&&s.status==="playing"?" · 当前回合":"")+'</span><b>'+p.cardCount+' 张</b></div>').join("")+(s.status==="finished"?'<h2>🏆 游戏结束</h2>':'');
+      }catch(e){$("screenState").textContent=e.message;}
+    }
   }
 })();
